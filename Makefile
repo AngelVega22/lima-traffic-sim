@@ -2,6 +2,7 @@
 RAW=data/raw
 OUT=public/data
 BBOX=-77.20,-12.30,-76.80,-11.80
+PM_BUILD=20261218
 PBF_URL=https://download.geofabrik.de/south-america/peru-latest.osm.pbf
 
 .PHONY: data fetch extract graph tiles clean-data
@@ -20,7 +21,8 @@ graph:
 
 # Basemap PMTiles: ver docs/DATA_SOURCES.md (requiere pmtiles CLI o planetiler).
 tiles:
-	@echo "TODO: generar public/tiles/lima.pmtiles (ver docs/DATA_SOURCES.md)"
+	# Requiere go-pmtiles (go install github.com/protomaps/go-pmtiles@latest). Ajustar fecha del build.
+	pmtiles extract https://build.protomaps.com/$(PM_BUILD).pmtiles public/tiles/lima.pmtiles --bbox=$(BBOX) --maxzoom=15
 
 clean-data:
 	rm -rf $(RAW)
