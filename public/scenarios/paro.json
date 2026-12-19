@@ -1,0 +1,6 @@
+{
+  "id": "paro",
+  "name": "Paro de transportistas",
+  "description": "Oferta de transporte público al 30 %. Los demás viajes no se modifican (supuesto simplificado).",
+  "overrides": { "hourStart": 7.2, "transitSupply": 0.3 }
+}

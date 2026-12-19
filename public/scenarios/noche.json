@@ -1,0 +1,6 @@
+{
+  "id": "noche",
+  "name": "Noche",
+  "description": "Demanda baja.",
+  "overrides": { "hourStart": 22, "demandScale": 1 }
+}

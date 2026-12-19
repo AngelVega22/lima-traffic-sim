@@ -1,0 +1,6 @@
+{
+  "id": "dia-sin-autos",
+  "name": "Día sin autos (−30 %)",
+  "description": "Elimina 30 % de la demanda para ver la sensibilidad. El porcentaje es un parámetro ilustrativo.",
+  "overrides": { "hourStart": 7.2, "carFree": 0.3 }
+}

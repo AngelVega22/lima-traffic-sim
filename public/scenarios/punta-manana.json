@@ -1,0 +1,6 @@
+{
+  "id": "punta-manana",
+  "name": "Hora punta mañana",
+  "description": "Demanda máxima del perfil sintético (≈ 7–9 h).",
+  "overrides": { "hourStart": 7.2, "demandScale": 1 }
+}

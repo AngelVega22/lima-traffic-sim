@@ -5,3 +5,4 @@ public/data
 public/tiles
 package-lock.json
 docs/GRAPH_FORMAT.md
+public/vendor

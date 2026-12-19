@@ -13,3 +13,10 @@
 | Costos unitarios de intervenciones                  | Costo/beneficio                     | —                                                    | —                              | `TODO: verificar` (no inventar)                                                                                                                |
 
 Aviso: la cobertura de `highway=traffic_signals` en OSM es incompleta; la UI permite añadir/quitar semáforos.
+
+## Parámetros de modelado (no son datos externos)
+
+Perfil horario, mezcla vehicular, parámetros IDM por tipo, factores de lluvia, probabilidades de
+"cultura vial", factores de CO₂ (`CO2` en `src/sim/engine.ts`) y valores por defecto de velocidad/carriles
+por tipo de vía son **supuestos didácticos sin fuente**. Cada uno debe leerse como `TODO: verificar`
+antes de usarse para conclusiones. El CO₂ se muestra como "índice didáctico", no como emisiones reales.

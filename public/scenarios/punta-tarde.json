@@ -1,0 +1,6 @@
+{
+  "id": "punta-tarde",
+  "name": "Hora punta tarde",
+  "description": "Segunda punta del perfil sintético (≈ 17–19 h).",
+  "overrides": { "hourStart": 17.2, "demandScale": 1 }
+}

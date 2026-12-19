@@ -1,0 +1,6 @@
+{
+  "id": "lluvia",
+  "name": "Lluvia en hora punta",
+  "description": "Reduce velocidad (×0.85) y aumenta el intervalo entre vehículos (×1.25). Factores de modelado, TODO: verificar.",
+  "overrides": { "hourStart": 7.2, "rain": true }
+}

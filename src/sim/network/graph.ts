@@ -120,3 +120,25 @@ export function toLonLat(g: Graph, x: number, y: number): [number, number] {
   const k = (R * Math.PI) / 180;
   return [lon0 + x / (k * Math.cos((lat0 * Math.PI) / 180)), lat0 + y / k];
 }
+
+/** [lon, lat] -> metros locales. */
+export function toMeters(g: Graph, lon: number, lat: number): [number, number] {
+  const { lon0, lat0 } = g.origin;
+  const k = (R * Math.PI) / 180;
+  return [(lon - lon0) * k * Math.cos((lat0 * Math.PI) / 180), (lat - lat0) * k];
+}
+
+/** Nodo de intersección más cercano a (x,y) en m, o -1 si ninguno a menos de `maxM`. */
+export function nearestNode(g: Graph, x: number, y: number, maxM = 60): number {
+  let best = -1;
+  let bd = maxM * maxM;
+  for (let n = 0; n < g.nNodes; n++) {
+    if ((g.nodeFlags[n]! & 8) === 0) continue;
+    const d = (g.nodeX[n]! - x) ** 2 + (g.nodeY[n]! - y) ** 2;
+    if (d < bd) {
+      bd = d;
+      best = n;
+    }
+  }
+  return best;
+}

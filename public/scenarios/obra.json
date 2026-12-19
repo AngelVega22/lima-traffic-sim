@@ -1,0 +1,17 @@
+{
+  "id": "obra",
+  "name": "Obra en vía importante",
+  "description": "Cierra un carril del corredor durante toda la simulación y baja la velocidad.",
+  "overrides": {
+    "hourStart": 7.2,
+    "closures": [
+      {
+        "corridor": "Javier Prado",
+        "fraction": 0.35,
+        "lanesClosed": 1,
+        "speedFactor": 0.5,
+        "startAt": 0
+      }
+    ]
+  }
+}

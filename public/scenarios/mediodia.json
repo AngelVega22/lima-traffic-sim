@@ -1,0 +1,6 @@
+{
+  "id": "mediodia",
+  "name": "Mediodía",
+  "description": "Demanda de valle.",
+  "overrides": { "hourStart": 12, "demandScale": 1 }
+}

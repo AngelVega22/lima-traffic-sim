@@ -1,0 +1,9 @@
+{
+  "id": "evento",
+  "name": "Evento masivo",
+  "description": "Demanda adicional concentrada hacia una zona (índice 0), de 18 a 20 h.",
+  "overrides": {
+    "hourStart": 17.5,
+    "event": { "zone": 0, "extraVph": 1500, "fromHour": 18, "toHour": 20 }
+  }
+}

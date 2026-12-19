@@ -1,0 +1,18 @@
+{
+  "id": "accidente",
+  "name": "Accidente en la avenida principal",
+  "description": "Cierra un carril del corredor a los 5 min, por 20 min.",
+  "overrides": {
+    "hourStart": 7.2,
+    "closures": [
+      {
+        "corridor": "Javier Prado",
+        "fraction": 0.5,
+        "lanesClosed": 1,
+        "speedFactor": 0.6,
+        "startAt": 300,
+        "endAt": 1500
+      }
+    ]
+  }
+}

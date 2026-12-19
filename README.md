@@ -26,6 +26,19 @@ Para GitHub Pages se define `NEXT_PUBLIC_BASE_PATH=/lima-traffic-sim` (lo hace e
 
 `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/DATA_SOURCES.md`, `docs/GRAPH_FORMAT.md`.
 
-Capturas de pantalla: _pendiente (Fase 1, cuando el mapa renderice)._
+## Captura
+
+Modo A/B (ciclo fijo vs. adaptativo, hora punta, red sintética de demostración sobre el basemap de Lima):
+
+![A/B demo](docs/img/ab-demo.png)
+
+## Estado
+
+- Motor de microsimulación (IDM, 6 controladores, A*, rerrutado dinámico, LOD agregado), escenarios,
+  modo A/B, KPIs, exportes CSV/PNG, enlace compartible, página de metodología.
+- **La red vial real de Lima (`graph.bin`) aún no está generada**: `download.geofabrik.de` no fue
+  alcanzable desde el entorno de desarrollo. Sin `graph.bin`, la app usa una red **sintética** de demostración
+  (indicado en la UI). Para generarla: `make data` desde una red con acceso, y commitear `public/data/`.
+- Distritos/población INEI, parque vehicular, factores de CO₂ y costos: `TODO: verificar` (ver `docs/DATA_SOURCES.md`).
 
 Datos © OpenStreetMap contributors (ODbL).
