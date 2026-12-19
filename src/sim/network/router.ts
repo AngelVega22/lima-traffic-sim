@@ -12,6 +12,7 @@ export class Router {
   private heapF: Float64Array;
   private heapN: Int32Array;
   private size = 0;
+  private topF = 0;
 
   constructor(g: Graph) {
     this.g = g;
@@ -24,6 +25,14 @@ export class Router {
   }
 
   private push(f: number, n: number) {
+    if (this.size >= this.heapF.length) {
+      const nf = new Float64Array(this.heapF.length * 2);
+      nf.set(this.heapF);
+      this.heapF = nf;
+      const nn = new Int32Array(this.heapN.length * 2);
+      nn.set(this.heapN);
+      this.heapN = nn;
+    }
     let i = this.size++;
     while (i > 0) {
       const p = (i - 1) >> 1;
@@ -38,6 +47,7 @@ export class Router {
 
   private pop(): number {
     const top = this.heapN[0]!;
+    this.topF = this.heapF[0]!;
     const f = this.heapF[--this.size]!;
     const n = this.heapN[this.size]!;
     let i = 0;
@@ -72,6 +82,7 @@ export class Router {
       const n = this.pop();
       if (n === to) break;
       const dn = this.dist[n]!;
+      if (this.topF > dn + h(n) + 1e-3) continue; // entrada obsoleta
       for (let k = g.outStart[n]!; k < g.outStart[n + 1]!; k++) {
         const e = g.outEdges[k]!;
         if (closed && closed[e]) continue;

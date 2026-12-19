@@ -12,6 +12,12 @@ export type FromWorker =
       snap: Snapshot;
       series: KpiSample[];
       stepMs: number;
-      live: { meanSpeedKmh: number; vehicles: number; completed: number; backlog: number };
+      live: {
+        meanSpeedKmh: number;
+        vehicles: number;
+        completed: number;
+        backlog: number;
+        dropped: number;
+      };
     }
   | { type: 'error'; message: string };

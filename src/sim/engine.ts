@@ -18,6 +18,8 @@ const TYPE_S0 = [2.0, 1.5, 2.5, 1.0, 3.0];
 /** Factores de emisión DIDÁCTICOS (TODO: verificar). Salida = índice relativo, no mediciones. */
 export const CO2 = { idleGPerS: 0.8, gPerM: 0.18 };
 
+/** Máximo de viajes esperando entrar a la red por zona (evita crecimiento ilimitado). */
+const MAX_PENDING = 400;
 const FLAG_WAZE = 1;
 const FLAG_RUNNER = 2;
 const FLAG_BOXER = 4;
@@ -123,6 +125,7 @@ export class Simulation {
   private sumCo2G = 0;
   private completed: { t: number; travel: number }[] = [];
   private completedTotal = 0;
+  private dropped = 0;
   series: KpiSample[] = [];
   private lastSampleT = -1e9;
   private cur = { meanSpeed: 0, queueM: 0, gridlock: 0, n: 0 };
@@ -378,7 +381,12 @@ export class Simulation {
     const dn = this.zones[dz]!.nodes;
     const origin = on[Math.floor(this.rnd() * on.length)]!;
     const dest = dn[Math.floor(this.rnd() * dn.length)]!;
-    this.pending[oz]!.push({ dest, origin, t: this.t, type: this.pickType() });
+    const q = this.pending[oz]!;
+    if (q.length >= MAX_PENDING) {
+      this.dropped++; // demanda no atendida: la entrada está saturada
+      return;
+    }
+    q.push({ dest, origin, t: this.t, type: this.pickType() });
   }
 
   private tryInsert(p: { dest: number; origin: number; t: number; type: number }): boolean {
@@ -970,6 +978,7 @@ export class Simulation {
       vehicles: this.cur.n,
       completed: this.completedTotal,
       backlog: this.pending.reduce((s, q) => s + q.length, 0),
+      dropped: this.dropped,
     };
   }
 

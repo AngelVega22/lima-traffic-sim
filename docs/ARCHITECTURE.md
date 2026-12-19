@@ -35,3 +35,11 @@ Otros archivos: `signals.json` (semáforos OSM), `districts.json` (distritos + p
 ## Reglas de datos
 
 Ninguna cifra externa sin fuente y fecha en `docs/DATA_SOURCES.md`; si no se puede verificar: `TODO: verificar`.
+
+## Rendimiento medido (motor solo, Node 22, contenedor de desarrollo)
+
+Red sintética 60×40 (2 400 nodos, 9 400 aristas), demanda alta: ~8 000 vehículos simultáneos →
+**5–15 ms por paso de 0,5 s** (sin renderizado). A ×10 el motor necesita ~20 pasos/s de simulación.
+No medido: FPS de deck.gl con ≥10 000 vehículos en un portátil real, ni la red completa de Lima
+(falta `graph.bin`). Si no alcanza, el límite es la velocidad de reproducción (×60 no es sostenible a esa escala);
+el worker aplica un presupuesto de 24 ms por tramo y el reloj A/B se sincroniza con el cliente más lento.
