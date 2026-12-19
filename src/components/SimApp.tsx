@@ -187,6 +187,7 @@ export default function SimApp() {
         x1 = -Infinity,
         y1 = -Infinity;
       for (let e = 0; e < g.nEdges; e++) {
+        if (g.edgeClass[e]! > 3) continue; // solo vías principales/secundarias
         if (!(g.names[g.edgeNameIdx[e]!] ?? '').includes(name)) continue;
         for (const n of [g.edgeFrom[e]!, g.edgeTo[e]!]) {
           x0 = Math.min(x0, g.nodeX[n]!);

@@ -16,7 +16,12 @@ export async function loadNetwork(base: string): Promise<LoadedNetwork> {
     const res = await fetch(`${base}/data/graph.bin`);
     if (res.ok) {
       const graph = parseGraph(await res.arrayBuffer());
-      return { graph, zones: autoZones(graph), synthetic: false, label: 'Red OSM de Lima' };
+      return {
+        graph,
+        zones: autoZones(graph, 6, 6, 2),
+        synthetic: false,
+        label: 'Red OSM de Lima',
+      };
     }
   } catch {
     /* sin datos: cae al demo */

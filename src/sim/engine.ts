@@ -20,6 +20,7 @@ export const CO2 = { idleGPerS: 0.8, gPerM: 0.18 };
 
 /** Máximo de viajes esperando entrar a la red por zona (evita crecimiento ilimitado). */
 const MAX_PENDING = 400;
+const ROUTES_PER_STEP = 3;
 const FLAG_WAZE = 1;
 const FLAG_RUNNER = 2;
 const FLAG_BOXER = 4;
@@ -77,6 +78,8 @@ export class Simulation {
   private laneBase: Uint32Array;
   private laneVeh: number[][];
   private laneLastDepart: Float32Array;
+  private edgeOcc: Int32Array;
+  private tokenSince: Float32Array;
   private lanesOpen: Uint8Array;
   private edgeSpeedFactor: Float32Array;
   private closed: Uint8Array;
@@ -93,7 +96,6 @@ export class Simulation {
   private nReact: Float32Array;
   private flashUntil: Float32Array;
   private token: Uint8Array;
-  private tokenT: Float32Array;
   private blockedUntil: Float32Array;
   private boxGroup: Int8Array;
   private boxNow: Int8Array;
@@ -161,6 +163,8 @@ export class Simulation {
     const L = this.laneBase[E]!;
     this.laneVeh = Array.from({ length: L }, () => [] as number[]);
     this.laneLastDepart = new Float32Array(L).fill(-100);
+    this.edgeOcc = new Int32Array(E);
+    this.tokenSince = new Float32Array(N);
     this.lanesOpen = Uint8Array.from(g.edgeLanes, (l) => Math.max(1, l));
     this.edgeSpeedFactor = new Float32Array(E).fill(1);
     this.closed = new Uint8Array(E);
@@ -197,7 +201,6 @@ export class Simulation {
     this.nReact = new Float32Array(N);
     this.flashUntil = new Float32Array(N);
     this.token = new Uint8Array(N);
-    this.tokenT = new Float32Array(N);
     this.blockedUntil = new Float32Array(N);
     this.boxGroup = new Int8Array(N).fill(-1);
     this.boxNow = new Int8Array(N).fill(-1);
@@ -330,9 +333,14 @@ export class Simulation {
     return 0;
   }
 
-  private cachedRoute(from: number, to: number): Int32Array | null {
+  /** Rutas nuevas permitidas por paso (A* en redes grandes es caro); el resto espera en la cola. */
+  private routeBudget = 0;
+
+  private cachedRoute(from: number, to: number): Int32Array | null | undefined {
     const key = from * this.g.nNodes + to;
     if (this.routeCache.has(key)) return this.routeCache.get(key)!;
+    if (this.routeBudget <= 0) return undefined;
+    this.routeBudget--;
     const r = this.router.path(from, to, this.freeTime, this.closed);
     this.routeCache.set(key, r);
     return r;
@@ -391,6 +399,7 @@ export class Simulation {
 
   private tryInsert(p: { dest: number; origin: number; t: number; type: number }): boolean {
     const route = this.cachedRoute(p.origin, p.dest);
+    if (route === undefined) return false; // sin presupuesto de A* este paso
     if (!route || route.length === 0) return true; // inalcanzable: se descarta
     if (this.nextId >= this.cfg.maxVehicles && this.freeList.length === 0) return false;
     const e = route[0]!;
@@ -417,6 +426,7 @@ export class Simulation {
     this.vDest[v] = p.dest;
     this.routes[v] = route;
     this.laneVeh[this.laneBase[e]! + lane]!.push(v);
+    this.edgeOcc[e]!++;
     this.maybeDwell(v, e);
     return true;
   }
@@ -485,6 +495,7 @@ export class Simulation {
             for (const v of arr) this.removeVehicle(v, false);
             arr.length = 0;
           }
+          this.edgeOcc[e] = 0;
         } else {
           this.lanesOpen[e] = open;
           for (let l = open; l < lanes; l++) {
@@ -575,16 +586,16 @@ export class Simulation {
       const k = this.kind[n]!;
       if (k === 0) continue;
       if (k === 1) {
-        // sin control: ficha rotatoria
-        this.tokenT[n]! += DT;
-        const cur = this.token[n]!;
+        // sin control: ficha rotatoria (solo se evalúa si hay vehículos esperando)
         const w0 = this.waiting[n * 2]!;
         const w1 = this.waiting[n * 2 + 1]!;
+        if (w0 === 0 && w1 === 0) continue;
+        const cur = this.token[n]!;
         const wc = cur === 0 ? w0 : w1;
         const wo = cur === 0 ? w1 : w0;
-        if ((wc === 0 && wo > 0) || (this.tokenT[n]! >= 4 && wo > 0)) {
+        if ((wc === 0 && wo > 0) || (this.t - this.tokenSince[n]! >= 4 && wo > 0)) {
           this.token[n] = (1 - cur) as 0 | 1;
-          this.tokenT[n] = 0;
+          this.tokenSince[n] = this.t;
         }
         if (w0 > 0 && w1 > 0 && this.rnd() < (1 - civ) * 0.1) this.blockedUntil[n] = this.t + 8;
         continue;
@@ -659,6 +670,7 @@ export class Simulation {
   step() {
     const g = this.g;
     const cfg = this.cfg;
+    this.routeBudget = ROUTES_PER_STEP;
     this.applyClosures();
     this.updateSignals();
     this.spawnStep();
@@ -680,6 +692,10 @@ export class Simulation {
 
     // 1) aceleración (estado anterior) + 2) integración
     for (let e = 0; e < g.nEdges; e++) {
+      if (this.edgeOcc[e] === 0) {
+        this.ratioE[e] = 1;
+        continue;
+      }
       const len = g.edgeLen[e]!;
       const lanes = Math.max(1, g.edgeLanes[e]!);
       const vlim = (g.edgeSpeed[e]! / 3.6) * this.edgeSpeedFactor[e]! * rainV;
@@ -827,9 +843,10 @@ export class Simulation {
     // 3) transferencias en los nodos
     let gridlock = 0;
     this.boxNow.fill(-1);
-    for (let n = 0; n < g.nNodes; n++) {
-      for (let k = g.inStart[n]!; k < g.inStart[n + 1]!; k++) {
-        const e = g.inEdges[k]!;
+    for (let e = 0; e < g.nEdges; e++) {
+      if (this.edgeOcc[e] === 0) continue;
+      const n = g.edgeTo[e]!;
+      {
         const len = g.edgeLen[e]!;
         const lanes = Math.max(1, g.edgeLanes[e]!);
         for (let l = 0; l < lanes; l++) {
@@ -842,6 +859,7 @@ export class Simulation {
           const rp = this.vRoutePos[v]!;
           if (rp >= route.length - 1) {
             arr.shift();
+            this.edgeOcc[e]!--;
             this.removeVehicle(v, true);
             continue;
           }
@@ -855,6 +873,8 @@ export class Simulation {
             const lane2 = this.hasRoom(e2, TYPE_LEN[type]!);
             if (lane2 >= 0) {
               arr.shift();
+              this.edgeOcc[e]!--;
+              this.edgeOcc[e2]!++;
               this.vEdge[v] = e2;
               this.vLane[v] = lane2;
               this.vPos[v] = Math.max(0, this.vPos[v]! - len);
@@ -903,6 +923,8 @@ export class Simulation {
     if ((this.vFlags[v]! & FLAG_WAZE) === 0) return;
     if (this.t - this.vLastReroute[v]! < 30) return;
     if (this.ratioE[e2]! > this.cfg.dynamicRouting.threshold) return;
+    if (this.routeBudget <= 0) return;
+    this.routeBudget--;
     this.vLastReroute[v] = this.t;
     const from = this.g.edgeTo[e2]!;
     const p = this.router.path(from, this.vDest[v]!, this.edgeTime, this.closed);
@@ -1043,12 +1065,13 @@ export class Simulation {
 
   snapshot(): Snapshot {
     let n = 0;
-    for (const arr of this.laneVeh) n += arr.length;
+    for (let e = 0; e < this.g.nEdges; e++) n += this.edgeOcc[e]!;
     const pos = new Float32Array(n * 2);
     const speed = new Float32Array(n);
     const type = new Uint8Array(n);
     let i = 0;
     for (let e = 0; e < this.g.nEdges; e++) {
+      if (this.edgeOcc[e] === 0) continue;
       const lanes = Math.max(1, this.g.edgeLanes[e]!);
       for (let l = 0; l < lanes; l++) {
         for (const v of this.laneVeh[this.laneBase[e]! + l]!) {

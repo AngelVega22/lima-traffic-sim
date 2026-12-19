@@ -1,7 +1,5 @@
 import type { Graph } from './graph';
 
-const MAX_SPEED = 40; // m/s, heurística admisible
-
 /** A* sobre el grafo con costes por arista (segundos). Reutiliza buffers. */
 export class Router {
   private g: Graph;
@@ -13,9 +11,14 @@ export class Router {
   private heapN: Int32Array;
   private size = 0;
   private topF = 0;
+  /** Mayor velocidad libre de la red (m/s): da una heurística admisible y más ajustada. */
+  private maxSpeed: number;
 
   constructor(g: Graph) {
     this.g = g;
+    let mx = 8;
+    for (let e = 0; e < g.nEdges; e++) mx = Math.max(mx, g.edgeSpeed[e]! / 3.6);
+    this.maxSpeed = mx;
     this.dist = new Float32Array(g.nNodes);
     this.parentEdge = new Int32Array(g.nNodes);
     this.stamp = new Int32Array(g.nNodes);
@@ -73,7 +76,7 @@ export class Router {
     this.size = 0;
     const tx = g.nodeX[to]!;
     const ty = g.nodeY[to]!;
-    const h = (n: number) => Math.hypot(g.nodeX[n]! - tx, g.nodeY[n]! - ty) / MAX_SPEED;
+    const h = (n: number) => Math.hypot(g.nodeX[n]! - tx, g.nodeY[n]! - ty) / this.maxSpeed;
     this.stamp[from] = this.cur;
     this.dist[from] = 0;
     this.parentEdge[from] = -1;

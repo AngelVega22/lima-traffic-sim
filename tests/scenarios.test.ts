@@ -25,7 +25,11 @@ describe('escenarios predefinidos', () => {
   });
   it('la lluvia reduce la velocidad media y el accidente aumenta la demora', () => {
     const run = (o: object) => {
-      const s = new Simulation(makeDemoGraph(), { ...DEFAULT_CONFIG, ...o }, makeDemoZones());
+      const s = new Simulation(
+        makeDemoGraph(),
+        { ...DEFAULT_CONFIG, demandScale: 1.6, ...o },
+        makeDemoZones(),
+      );
       s.runFor(1800);
       return s.summary(300);
     };

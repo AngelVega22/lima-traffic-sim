@@ -33,20 +33,26 @@ export default function SimMap({ net, snap, heat, selectedNode, onPick, label }:
   const overlayRef = useRef<MapboxOverlay | null>(null);
   const onPickRef = useRef(onPick);
   onPickRef.current = onPick;
-  const flip = useRef(0);
 
   // Geometría estática de la red (metros locales) con desplazamiento lateral por sentido.
   const geo = useMemo(() => {
     const g = net.graph;
-    const starts = new Uint32Array(g.nEdges + 1);
+    // En redes grandes solo se dibujan vías principales/secundarias/terciarias (clase ≤ 4).
+    const big = g.nEdges > 20000;
+    const ids: number[] = [];
+    for (let e = 0; e < g.nEdges; e++) if (!big || g.edgeClass[e]! <= 4) ids.push(e);
+    const M = ids.length;
+    const starts = new Uint32Array(M + 1);
     let total = 0;
-    for (let e = 0; e < g.nEdges; e++) {
-      starts[e] = total;
+    for (let i = 0; i < M; i++) {
+      const e = ids[i]!;
+      starts[i] = total;
       total += 2 + (g.shapeStart[e + 1]! - g.shapeStart[e]!);
     }
-    starts[g.nEdges] = total;
+    starts[M] = total;
     const pos = new Float32Array(total * 2);
-    for (let e = 0; e < g.nEdges; e++) {
+    for (let i = 0; i < M; i++) {
+      const e = ids[i]!;
       const a = g.edgeFrom[e]!;
       const b = g.edgeTo[e]!;
       const dx0 = g.nodeX[b]! - g.nodeX[a]!;
@@ -55,7 +61,7 @@ export default function SimMap({ net, snap, heat, selectedNode, onPick, label }:
       const off = 2 + 1.5 * (Math.max(1, g.edgeLanes[e]!) - 1);
       const ox = (dy0 / dl) * off;
       const oy = (-dx0 / dl) * off;
-      let o = starts[e]! * 2;
+      let o = starts[i]! * 2;
       pos[o++] = g.nodeX[a]! + ox;
       pos[o++] = g.nodeY[a]! + oy;
       for (let k = g.shapeStart[e]!; k < g.shapeStart[e + 1]!; k++) {
@@ -65,7 +71,15 @@ export default function SimMap({ net, snap, heat, selectedNode, onPick, label }:
       pos[o++] = g.nodeX[b]! + ox;
       pos[o] = g.nodeY[b]! + oy;
     }
-    return { starts, pos, total, bufs: [new Uint8Array(total * 4), new Uint8Array(total * 4)] };
+    return {
+      ids: Int32Array.from(ids),
+      starts,
+      pos,
+      total,
+      buf: new Uint8Array(total * 4),
+      q: new Uint8Array(M).fill(255),
+      data: null as unknown,
+    };
   }, [net]);
 
   useEffect(() => {
@@ -124,24 +138,34 @@ export default function SimMap({ net, snap, heat, selectedNode, onPick, label }:
     const g = net.graph;
     const origin: [number, number, number] = [g.origin.lon0, g.origin.lat0, 0];
     const base = { coordinateSystem: COORDINATE_SYSTEM.METER_OFFSETS, coordinateOrigin: origin };
-    const buf = geo.bufs[flip.current++ & 1]!;
+    // Solo se repintan las aristas cuyo nivel de congestión (cuantizado) cambió.
     const ratio = snap?.edgeRatio;
-    for (let e = 0; e < g.nEdges; e++) {
-      const r = ratio ? ratio[e]! : 1;
-      for (let v = geo.starts[e]!; v < geo.starts[e + 1]!; v++) speedColor(r, buf, v * 4, 200);
+    let changed = geo.data === null;
+    for (let i = 0; i < geo.ids.length; i++) {
+      const q = Math.round((ratio ? ratio[geo.ids[i]!]! : 1) * 8);
+      if (q === geo.q[i]) continue;
+      geo.q[i] = q;
+      changed = true;
+      const alpha = q >= 7 ? 45 : 220;
+      for (let v = geo.starts[i]!; v < geo.starts[i + 1]!; v++) {
+        speedColor(q / 8, geo.buf, v * 4, alpha);
+      }
+    }
+    if (changed) {
+      geo.data = {
+        length: geo.ids.length,
+        startIndices: geo.starts.subarray(0, geo.ids.length),
+        attributes: {
+          getPath: { value: geo.pos, size: 2 },
+          getColor: { value: geo.buf.subarray(0), size: 4 },
+        },
+      };
     }
     const layers: unknown[] = [
       new PathLayer({
         id: 'roads',
         ...base,
-        data: {
-          length: g.nEdges,
-          startIndices: geo.starts.subarray(0, g.nEdges),
-          attributes: {
-            getPath: { value: geo.pos, size: 2 },
-            getColor: { value: buf, size: 4 },
-          },
-        },
+        data: geo.data,
         _pathType: 'open',
         positionFormat: 'XY',
         widthUnits: 'meters',

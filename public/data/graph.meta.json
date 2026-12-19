@@ -1,0 +1,44 @@
+{
+ "format": "LTG1",
+ "version": 1,
+ "origin": {
+  "lon0": -76.95282815,
+  "lat0": -12.03943645
+ },
+ "nodes": 140261,
+ "edges": 336709,
+ "shapePoints": 622322,
+ "bbox_m": [
+  -27929.92578125,
+  -29883.10546875,
+  27903.51171875,
+  29820.546875
+ ],
+ "source": {
+  "file": "lima_crop.osm.pbf",
+  "sha256": "2349f1b4dd286f67151152647726e0fb149c36517bdbdb879fb3a0a6cb9a839a"
+ },
+ "defaults": {
+  "speed_kmh": {
+   "motorway": 80,
+   "trunk": 70,
+   "primary": 50,
+   "secondary": 40,
+   "tertiary": 40,
+   "residential": 30,
+   "unclassified": 30
+  },
+  "lanes": {
+   "motorway": 3,
+   "trunk": 2,
+   "primary": 2,
+   "secondary": 2,
+   "tertiary": 1,
+   "residential": 1,
+   "unclassified": 1
+  },
+  "note": "Supuestos de modelado. TODO: verificar"
+ },
+ "districts": [],
+ "attribution": "\u00a9 OpenStreetMap contributors (ODbL)"
+}

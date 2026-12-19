@@ -36,9 +36,10 @@ Modo A/B (ciclo fijo vs. adaptativo, hora punta, red sintética de demostración
 
 - Motor de microsimulación (IDM, 6 controladores, A*, rerrutado dinámico, LOD agregado), escenarios,
   modo A/B, KPIs, exportes CSV/PNG, enlace compartible, página de metodología.
-- **La red vial real de Lima (`graph.bin`) aún no está generada**: `download.geofabrik.de` no fue
-  alcanzable desde el entorno de desarrollo. Sin `graph.bin`, la app usa una red **sintética** de demostración
-  (indicado en la UI). Para generarla: `make data` desde una red con acceso, y commitear `public/data/`.
+- **Red vial real de Lima incluida** (`public/data/graph.bin`, 22 MB) generada desde un extracto OSM de BBBike
+  (ver `docs/DATA_SOURCES.md`). Si falta el archivo, la app cae a una red sintética de demostración (indicado en la UI).
+- Rendimiento con Lima completa medido solo en el motor (Node): ~14 ms por paso con 3 000–4 000 vehículos.
+  FPS reales en GPU **no medidos** (el entorno de desarrollo solo tiene GL por software).
 - Distritos/población INEI, parque vehicular, factores de CO₂ y costos: `TODO: verificar` (ver `docs/DATA_SOURCES.md`).
 
 Datos © OpenStreetMap contributors (ODbL).
