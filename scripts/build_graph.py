@@ -10,6 +10,11 @@ from pathlib import Path
 
 import numpy as np
 import osmium
+from shapely.geometry import Point
+from shapely.strtree import STRtree
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from districts import load_districts
 
 R = 6371008.8
 CLASSES = {'motorway': 0, 'trunk': 1, 'primary': 2, 'secondary': 3, 'tertiary': 4,
@@ -155,6 +160,15 @@ def build(input_path, outdir, districts=None):
     espeed = np.array([e[3] for e in edges], 'u1'); elanes = np.array([e[4] for e in edges], 'u1')
     eclass = np.array([e[5] for e in edges], 'u1'); eflags = np.array([e[6] for e in edges], 'u1')
     edistrict = np.full(E, 255, 'u1')
+    dlist = load_districts()
+    tree = STRtree([d['geom'] for d in dlist])
+    for i, e in enumerate(edges):
+        a, b = node_index[e[0]], node_index[e[1]]
+        mx, my = (nx[a] + nx[b]) / 2, (ny[a] + ny[b]) / 2
+        pt = Point(lon0 + mx / kx, lat0 + my / ky)
+        hit = tree.query(pt, predicate='within')
+        if len(hit):
+            edistrict[i] = int(hit[0])
     enm = np.array([e[7] for e in edges], '<u4'); eway = np.array([e[8] for e in edges], '<f8')
     shape_start = np.zeros(E + 1, '<u4'); sx, sy = [], []
     for i, e in enumerate(edges):
@@ -207,7 +221,10 @@ def build(input_path, outdir, districts=None):
         'defaults': {'speed_kmh': {inv[k]: v for k, v in DEFAULT_SPEED.items()},
                      'lanes': {inv[k]: v for k, v in DEFAULT_LANES.items()},
                      'note': 'Supuestos de modelado. TODO: verificar'},
-        'districts': districts or [],
+        'districts': [{'index': d['index'], 'ubigeo': d['ubigeo'], 'name': d['name'], 'province': d['province'],
+                       'pop_censada_2017': d['pop_censada'], 'pop_total_2017': d['pop_total']} for d in dlist],
+        'districtSources': ['INEI, Censo 2017 (población total estimada) — ver data/sources/README.md',
+                            'Polígonos: IGN vía joseluisq/peru-geojson-datasets (licencia de datos por verificar)'],
         'attribution': '© OpenStreetMap contributors (ODbL)',
     }
     (outdir / 'graph.meta.json').write_text(json.dumps(meta, indent=1))

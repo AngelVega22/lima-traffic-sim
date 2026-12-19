@@ -39,6 +39,411 @@
   },
   "note": "Supuestos de modelado. TODO: verificar"
  },
- "districts": [],
+ "districts": [
+  {
+   "index": 0,
+   "ubigeo": "070101",
+   "name": "Callao",
+   "province": "CALLAO",
+   "pop_censada_2017": 451260,
+   "pop_total_2017": 479418
+  },
+  {
+   "index": 1,
+   "ubigeo": "070102",
+   "name": "Bellavista",
+   "province": "CALLAO",
+   "pop_censada_2017": 74851,
+   "pop_total_2017": 77679
+  },
+  {
+   "index": 2,
+   "ubigeo": "070103",
+   "name": "Carmen De La Legua Reynoso",
+   "province": "CALLAO",
+   "pop_censada_2017": 42240,
+   "pop_total_2017": 44377
+  },
+  {
+   "index": 3,
+   "ubigeo": "070104",
+   "name": "La Perla",
+   "province": "CALLAO",
+   "pop_censada_2017": 61417,
+   "pop_total_2017": 62387
+  },
+  {
+   "index": 4,
+   "ubigeo": "070105",
+   "name": "La Punta",
+   "province": "CALLAO",
+   "pop_censada_2017": 3829,
+   "pop_total_2017": 3926
+  },
+  {
+   "index": 5,
+   "ubigeo": "070106",
+   "name": "Ventanilla",
+   "province": "CALLAO",
+   "pop_censada_2017": 315600,
+   "pop_total_2017": 331119
+  },
+  {
+   "index": 6,
+   "ubigeo": "070107",
+   "name": "Mi Per\u00fa",
+   "province": "CALLAO",
+   "pop_censada_2017": 45297,
+   "pop_total_2017": 48047
+  },
+  {
+   "index": 7,
+   "ubigeo": "150101",
+   "name": "Lima",
+   "province": "LIMA",
+   "pop_censada_2017": 268352,
+   "pop_total_2017": 273142
+  },
+  {
+   "index": 8,
+   "ubigeo": "150102",
+   "name": "Ancon",
+   "province": "LIMA",
+   "pop_censada_2017": 62928,
+   "pop_total_2017": 67232
+  },
+  {
+   "index": 9,
+   "ubigeo": "150103",
+   "name": "Ate",
+   "province": "LIMA",
+   "pop_censada_2017": 599196,
+   "pop_total_2017": 624172
+  },
+  {
+   "index": 10,
+   "ubigeo": "150104",
+   "name": "Barranco",
+   "province": "LIMA",
+   "pop_censada_2017": 34378,
+   "pop_total_2017": 35379
+  },
+  {
+   "index": 11,
+   "ubigeo": "150105",
+   "name": "Bre\u00f1a",
+   "province": "LIMA",
+   "pop_censada_2017": 85309,
+   "pop_total_2017": 90414
+  },
+  {
+   "index": 12,
+   "ubigeo": "150106",
+   "name": "Carabayllo",
+   "province": "LIMA",
+   "pop_censada_2017": 333045,
+   "pop_total_2017": 350989
+  },
+  {
+   "index": 13,
+   "ubigeo": "150107",
+   "name": "Chaclacayo",
+   "province": "LIMA",
+   "pop_censada_2017": 42912,
+   "pop_total_2017": 43400
+  },
+  {
+   "index": 14,
+   "ubigeo": "150108",
+   "name": "Chorrillos",
+   "province": "LIMA",
+   "pop_censada_2017": 314241,
+   "pop_total_2017": 339701
+  },
+  {
+   "index": 15,
+   "ubigeo": "150109",
+   "name": "Cieneguilla",
+   "province": "LIMA",
+   "pop_censada_2017": 34684,
+   "pop_total_2017": 35884
+  },
+  {
+   "index": 16,
+   "ubigeo": "150110",
+   "name": "Comas",
+   "province": "LIMA",
+   "pop_censada_2017": 520450,
+   "pop_total_2017": 553537
+  },
+  {
+   "index": 17,
+   "ubigeo": "150111",
+   "name": "El Agustino",
+   "province": "LIMA",
+   "pop_censada_2017": 198862,
+   "pop_total_2017": 212165
+  },
+  {
+   "index": 18,
+   "ubigeo": "150112",
+   "name": "Independencia",
+   "province": "LIMA",
+   "pop_censada_2017": 211360,
+   "pop_total_2017": 219163
+  },
+  {
+   "index": 19,
+   "ubigeo": "150113",
+   "name": "Jesus Maria",
+   "province": "LIMA",
+   "pop_censada_2017": 75359,
+   "pop_total_2017": 77955
+  },
+  {
+   "index": 20,
+   "ubigeo": "150114",
+   "name": "La Molina",
+   "province": "LIMA",
+   "pop_censada_2017": 140679,
+   "pop_total_2017": 153614
+  },
+  {
+   "index": 21,
+   "ubigeo": "150115",
+   "name": "La Victoria",
+   "province": "LIMA",
+   "pop_censada_2017": 173630,
+   "pop_total_2017": 189083
+  },
+  {
+   "index": 22,
+   "ubigeo": "150116",
+   "name": "Lince",
+   "province": "LIMA",
+   "pop_censada_2017": 54711,
+   "pop_total_2017": 58460
+  },
+  {
+   "index": 23,
+   "ubigeo": "150117",
+   "name": "Los Olivos",
+   "province": "LIMA",
+   "pop_censada_2017": 325884,
+   "pop_total_2017": 343878
+  },
+  {
+   "index": 24,
+   "ubigeo": "150118",
+   "name": "Lurigancho",
+   "province": "LIMA",
+   "pop_censada_2017": 240814,
+   "pop_total_2017": 256294
+  },
+  {
+   "index": 25,
+   "ubigeo": "150119",
+   "name": "Lurin",
+   "province": "LIMA",
+   "pop_censada_2017": 89195,
+   "pop_total_2017": 97503
+  },
+  {
+   "index": 26,
+   "ubigeo": "150120",
+   "name": "Magdalena Del Mar",
+   "province": "LIMA",
+   "pop_censada_2017": 60290,
+   "pop_total_2017": 61656
+  },
+  {
+   "index": 27,
+   "ubigeo": "150121",
+   "name": "Magdalena Vieja",
+   "province": "LIMA",
+   "pop_censada_2017": 83323,
+   "pop_total_2017": 89199
+  },
+  {
+   "index": 28,
+   "ubigeo": "150122",
+   "name": "Miraflores",
+   "province": "LIMA",
+   "pop_censada_2017": 99337,
+   "pop_total_2017": 103090
+  },
+  {
+   "index": 29,
+   "ubigeo": "150123",
+   "name": "Pachacamac",
+   "province": "LIMA",
+   "pop_censada_2017": 110071,
+   "pop_total_2017": 121982
+  },
+  {
+   "index": 30,
+   "ubigeo": "150124",
+   "name": "Pucusana",
+   "province": "LIMA",
+   "pop_censada_2017": 14891,
+   "pop_total_2017": 15125
+  },
+  {
+   "index": 31,
+   "ubigeo": "150125",
+   "name": "Puente Piedra",
+   "province": "LIMA",
+   "pop_censada_2017": 329675,
+   "pop_total_2017": 354351
+  },
+  {
+   "index": 32,
+   "ubigeo": "150126",
+   "name": "Punta Hermosa",
+   "province": "LIMA",
+   "pop_censada_2017": 15874,
+   "pop_total_2017": 16797
+  },
+  {
+   "index": 33,
+   "ubigeo": "150127",
+   "name": "Punta Negra",
+   "province": "LIMA",
+   "pop_censada_2017": 7074,
+   "pop_total_2017": 7506
+  },
+  {
+   "index": 34,
+   "ubigeo": "150128",
+   "name": "Rimac",
+   "province": "LIMA",
+   "pop_censada_2017": 174785,
+   "pop_total_2017": 179011
+  },
+  {
+   "index": 35,
+   "ubigeo": "150129",
+   "name": "San Bartolo",
+   "province": "LIMA",
+   "pop_censada_2017": 7482,
+   "pop_total_2017": 8005
+  },
+  {
+   "index": 36,
+   "ubigeo": "150130",
+   "name": "San Borja",
+   "province": "LIMA",
+   "pop_censada_2017": 113247,
+   "pop_total_2017": 121793
+  },
+  {
+   "index": 37,
+   "ubigeo": "150131",
+   "name": "San Isidro",
+   "province": "LIMA",
+   "pop_censada_2017": 60735,
+   "pop_total_2017": 65333
+  },
+  {
+   "index": 38,
+   "ubigeo": "150132",
+   "name": "San Juan De Lurigancho",
+   "province": "LIMA",
+   "pop_censada_2017": 1038495,
+   "pop_total_2017": 1114319
+  },
+  {
+   "index": 39,
+   "ubigeo": "150133",
+   "name": "San Juan De Miraflores",
+   "province": "LIMA",
+   "pop_censada_2017": 355219,
+   "pop_total_2017": 401098
+  },
+  {
+   "index": 40,
+   "ubigeo": "150134",
+   "name": "San Luis",
+   "province": "LIMA",
+   "pop_censada_2017": 52082,
+   "pop_total_2017": 55418
+  },
+  {
+   "index": 41,
+   "ubigeo": "150135",
+   "name": "San Martin De Porres",
+   "province": "LIMA",
+   "pop_censada_2017": 654083,
+   "pop_total_2017": 704999
+  },
+  {
+   "index": 42,
+   "ubigeo": "150136",
+   "name": "San Miguel",
+   "province": "LIMA",
+   "pop_censada_2017": 155384,
+   "pop_total_2017": 162589
+  },
+  {
+   "index": 43,
+   "ubigeo": "150137",
+   "name": "Santa Anita",
+   "province": "LIMA",
+   "pop_censada_2017": 196214,
+   "pop_total_2017": 213072
+  },
+  {
+   "index": 44,
+   "ubigeo": "150138",
+   "name": "Santa Maria Del Mar",
+   "province": "LIMA",
+   "pop_censada_2017": 999,
+   "pop_total_2017": 1049
+  },
+  {
+   "index": 45,
+   "ubigeo": "150139",
+   "name": "Santa Rosa",
+   "province": "LIMA",
+   "pop_censada_2017": 27863,
+   "pop_total_2017": 29271
+  },
+  {
+   "index": 46,
+   "ubigeo": "150140",
+   "name": "Santiago De Surco",
+   "province": "LIMA",
+   "pop_censada_2017": 329152,
+   "pop_total_2017": 378978
+  },
+  {
+   "index": 47,
+   "ubigeo": "150141",
+   "name": "Surquillo",
+   "province": "LIMA",
+   "pop_censada_2017": 91023,
+   "pop_total_2017": 97652
+  },
+  {
+   "index": 48,
+   "ubigeo": "150142",
+   "name": "Villa El Salvador",
+   "province": "LIMA",
+   "pop_censada_2017": 393254,
+   "pop_total_2017": 414000
+  },
+  {
+   "index": 49,
+   "ubigeo": "150143",
+   "name": "Villa Maria Del Triunfo",
+   "province": "LIMA",
+   "pop_censada_2017": 398433,
+   "pop_total_2017": 424064
+  }
+ ],
+ "districtSources": [
+  "INEI, Censo 2017 (poblaci\u00f3n total estimada) \u2014 ver data/sources/README.md",
+  "Pol\u00edgonos: IGN v\u00eda joseluisq/peru-geojson-datasets (licencia de datos por verificar)"
+ ],
  "attribution": "\u00a9 OpenStreetMap contributors (ODbL)"
 }

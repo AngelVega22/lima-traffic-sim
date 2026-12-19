@@ -1,5 +1,6 @@
 import type { Zone } from './config';
 import { autoZones } from './demand/autoZones';
+import { districtZones, type DistrictMeta } from './demand/districtZones';
 import { makeDemoGraph, makeDemoZones } from './network/demo';
 import { parseGraph, type Graph } from './network/graph';
 
@@ -16,11 +17,22 @@ export async function loadNetwork(base: string): Promise<LoadedNetwork> {
     const res = await fetch(`${base}/data/graph.bin`);
     if (res.ok) {
       const graph = parseGraph(await res.arrayBuffer());
+      let zones: Zone[] = [];
+      try {
+        const mres = await fetch(`${base}/data/graph.meta.json`);
+        const meta = (await mres.json()) as { districts?: DistrictMeta[] };
+        if (meta.districts?.length) zones = districtZones(graph, meta.districts);
+      } catch {
+        /* sin metadatos de distritos */
+      }
+      const byDistrict = zones.length >= 10;
       return {
         graph,
-        zones: autoZones(graph, 6, 6, 2),
+        zones: byDistrict ? zones : autoZones(graph, 6, 6, 2),
         synthetic: false,
-        label: 'Red OSM de Lima',
+        label: byDistrict
+          ? `Red OSM de Lima · demanda por ${zones.length} distritos (población INEI 2017)`
+          : 'Red OSM de Lima',
       };
     }
   } catch {
