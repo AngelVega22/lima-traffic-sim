@@ -1,0 +1,5 @@
+osmium
+numpy
+pandas
+shapely
+pyproj

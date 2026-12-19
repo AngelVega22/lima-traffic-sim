@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version="0.6" generator="fixture">
+  <node id="1" version="1" lat="-12.0900" lon="-77.0300"/>
+  <node id="2" version="1" lat="-12.0900" lon="-77.0280"><tag k="highway" v="traffic_signals"/></node>
+  <node id="3" version="1" lat="-12.0900" lon="-77.0260"/>
+  <node id="4" version="1" lat="-12.0880" lon="-77.0280"/>
+  <node id="5" version="1" lat="-12.0920" lon="-77.0280"/>
+  <way id="10" version="1"><nd ref="1"/><nd ref="2"/><nd ref="3"/><tag k="highway" v="primary"/><tag k="name" v="Av. Prueba"/><tag k="lanes" v="4"/><tag k="maxspeed" v="60"/></way>
+  <way id="11" version="1"><nd ref="4"/><nd ref="2"/><nd ref="5"/><tag k="highway" v="residential"/><tag k="oneway" v="yes"/></way>
+</osm>
