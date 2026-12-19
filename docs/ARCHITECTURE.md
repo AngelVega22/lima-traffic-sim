@@ -43,3 +43,11 @@ Red sintética 60×40 (2 400 nodos, 9 400 aristas), demanda alta: ~8 000 vehícu
 No medido: FPS de deck.gl con ≥10 000 vehículos en un portátil real, ni la red completa de Lima
 (falta `graph.bin`). Si no alcanza, el límite es la velocidad de reproducción (×60 no es sostenible a esa escala);
 el worker aplica un presupuesto de 24 ms por tramo y el reloj A/B se sincroniza con el cliente más lento.
+
+## A/B en la red real de Lima (medido)
+
+Con 20 min simulados, 7:30 h, 40 000 viajes/h base, cultura 20: aplicando el controlador a **todos** los
+cruces, ciclo fijo da 27 km/h y max-pressure 46 km/h. Aplicándolo solo a los 3 634 semáforos de OSM la
+diferencia es mínima (35,0 vs 35,5 km/h) porque la mayoría de los 140 mil cruces queda sin controlador y la
+red no se satura. Por eso la interfaz aplica el controlador a todos los cruces por defecto.
+Con demanda concentrada en 16 distritos centrales la red se satura (≈17 km/h) y ambos fallan por igual.

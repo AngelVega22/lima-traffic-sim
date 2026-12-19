@@ -236,3 +236,100 @@ thead th:first-child {
     right: 380px;
   }
 }
+.legend {
+  position: absolute;
+  left: 12px;
+  bottom: 40px;
+  z-index: 9;
+  width: 210px;
+  padding: 8px 10px;
+  font-size: 12px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid #475569;
+  border-radius: 8px;
+}
+.legend .bar {
+  height: 10px;
+  margin: 6px 0 2px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #d55e00, #f0e442, #0072b2);
+}
+.legend .ticks {
+  display: flex;
+  justify-content: space-between;
+}
+.intro-back {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(2, 6, 23, 0.78);
+  padding: 12px;
+}
+.intro {
+  max-width: 560px;
+  max-height: 92vh;
+  overflow: auto;
+  padding: 20px 24px;
+  background: #1e293b;
+  border: 1px solid #64748b;
+  border-radius: 12px;
+  line-height: 1.5;
+  font-size: 16px;
+}
+.intro h2 {
+  margin-top: 0;
+}
+.intro-note {
+  font-size: 13px;
+  color: #cbd5e1;
+}
+.dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.dot.slow {
+  background: #d55e00;
+}
+.dot.mid {
+  background: #f0e442;
+}
+.dot.fast {
+  background: #0072b2;
+}
+button.primary {
+  background: #0072b2;
+  border-color: #38bdf8;
+  font-weight: 600;
+  padding: 8px 14px;
+}
+.verdict {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #0b1220;
+  border: 1px solid #475569;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.verdict.good {
+  border-color: #38bdf8;
+}
+.verdict.bad {
+  border-color: #f59e0b;
+}
+.help {
+  display: block;
+  color: #cbd5e1;
+  font-size: 12px;
+  margin: 2px 0 6px;
+}
+@media (max-width: 800px) {
+  .legend {
+    bottom: 36px;
+  }
+}

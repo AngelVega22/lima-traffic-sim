@@ -23,6 +23,7 @@ export interface AppState {
   heat: boolean;
   debug: boolean;
   sidebarOpen: boolean;
+  introOpen: boolean;
   unitCosts: UnitCosts;
   set: (p: Partial<AppState>) => void;
   setCfg: (p: Partial<SimConfig>) => void;
@@ -33,7 +34,7 @@ export interface AppState {
 
 const assign = (d: ControllerId): ControllerAssign => ({
   default: d,
-  includeUnsignalized: false,
+  includeUnsignalized: true,
   rules: [],
 });
 
@@ -61,6 +62,7 @@ export const useStore = create<AppState>((set, get) => ({
   heat: false,
   debug: false,
   sidebarOpen: true,
+  introOpen: true,
   unitCosts: {},
   set: (p) => set(p),
   setCfg: (p) => set((s) => ({ cfg: { ...s.cfg, ...p }, runId: s.runId + 1 })),

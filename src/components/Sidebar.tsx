@@ -30,10 +30,35 @@ interface Props {
 const SPEEDS = [1, 2, 5, 10, 30, 60];
 const MIX_LABELS = ['Auto', 'Taxi/colectivo', 'Combi/bus', 'Moto/mototaxi', 'Camión'];
 const PRESETS: { label: string; a: ControllerId; b: ControllerId }[] = [
-  { label: 'Ciclo fijo → Adaptativo', a: 'fixed', b: 'max-pressure' },
-  { label: 'Policía actual → Policía que coordina', a: 'police-bad', b: 'police-smart' },
-  { label: 'Ciclo fijo → Policía que coordina', a: 'fixed', b: 'police-smart' },
+  { label: 'Semáforos de hoy → Semáforos inteligentes', a: 'fixed', b: 'max-pressure' },
+  {
+    label: 'Policías de hoy → Policías que coordinan entre sí',
+    a: 'police-bad',
+    b: 'police-smart',
+  },
+  { label: 'Semáforos de hoy → Policías que coordinan', a: 'fixed', b: 'police-smart' },
 ];
+
+const CTRL_HELP: Record<ControllerId, string> = {
+  none: 'No hay semáforo ni policía: cada conductor decide cuándo pasar. Es lo más caótico.',
+  fixed: 'Semáforo común: la luz cambia cada cierto tiempo, haya o no autos esperando.',
+  actuated: 'Semáforo que alarga el verde si ve más autos esperando.',
+  'max-pressure':
+    'Semáforo inteligente: mira cuántos autos hay en cada calle y da verde a donde más hace falta.',
+  'police-bad': 'Un policía por cruce que maneja solo, sin coordinar con los demás cruces.',
+  'police-smart':
+    'Los policías se avisan entre cruces para evitar que una cola bloquee al siguiente.',
+};
+const KPI_HELP: Record<string, string> = {
+  'Velocidad media (km/h)': 'Qué tan rápido avanzan los vehículos en promedio. Más es mejor.',
+  'Tiempo de viaje (min)': 'Minutos que tarda en promedio un viaje terminado. Menos es mejor.',
+  'Demora total (veh·h)':
+    'Horas que los vehículos pierden por ir más lento de lo normal. Menos es mejor.',
+  'Cola (m)': 'Largo de las filas esperando en los cruces. Menos es mejor.',
+  'Cruces bloqueados': 'Cruces donde nadie puede avanzar. Menos es mejor.',
+  'Viajes/hora': 'Cuántos viajes terminan por hora. Más es mejor.',
+  'CO₂ (kg, índice didáctico)': 'Indicador aproximado de contaminación (no es una medición real).',
+};
 
 const fmtT = (s: number) =>
   `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`;
@@ -114,6 +139,7 @@ export default function Sidebar(p: Props) {
       <aside className={`sidebar ${st.sidebarOpen ? 'open' : ''}`} aria-label="Panel de control">
         <h1>Lima Traffic Sim</h1>
         <p className="net">{p.net.label}</p>
+        <button onClick={() => st.set({ introOpen: true })}>❓ ¿Cómo funciona?</button>
 
         <section aria-label="Reproducción" className="row">
           <button onClick={() => st.set({ playing: !st.playing })} aria-pressed={st.playing}>
@@ -135,8 +161,41 @@ export default function Sidebar(p: Props) {
           Hora simulada: {fmtT(cfg.hourStart * 3600 + simT)} · transcurrido {fmtT(simT)}
         </p>
 
+        {st.ab && a && b && simT >= 300 ? (
+          (() => {
+            const dv = a.meanSpeedKmh
+              ? ((b.meanSpeedKmh - a.meanSpeedKmh) / a.meanSpeedKmh) * 100
+              : 0;
+            const dd = a.delayVehH ? ((b.delayVehH - a.delayVehH) / a.delayVehH) * 100 : 0;
+            const good = dv > 3;
+            const bad = dv < -3;
+            return (
+              <p className={`verdict ${good ? 'good' : bad ? 'bad' : ''}`} role="status">
+                <strong>Resultado hasta ahora ({Math.round(simT / 60)} min simulados):</strong> con
+                «{CONTROLLER_LABELS[st.ctrlB.default]}» (B) los vehículos van a{' '}
+                {b.meanSpeedKmh.toFixed(0)} km/h, frente a {a.meanSpeedKmh.toFixed(0)} km/h con «
+                {CONTROLLER_LABELS[st.ctrlA.default]}» (A):{' '}
+                {good
+                  ? `${dv.toFixed(0)} % más rápido`
+                  : bad
+                    ? `${(-dv).toFixed(0)} % más lento`
+                    : 'casi igual'}
+                {Math.abs(dd) >= 5 &&
+                  `, y se pierde ${Math.abs(dd).toFixed(0)} % ${dd < 0 ? 'menos' : 'más'} tiempo en atascos`}
+                .
+              </p>
+            );
+          })()
+        ) : (
+          <p className="verdict">
+            {st.playing
+              ? 'Simulando… en unos minutos simulados aparecerá aquí el resultado en una frase.'
+              : 'Pulsa ▶ Play para empezar. Aquí aparecerá el resultado en una frase.'}
+          </p>
+        )}
+
         <details open>
-          <summary>Escenario</summary>
+          <summary>1. ¿Qué situación simulamos?</summary>
           <label>
             Escenario predefinido
             <select
@@ -155,18 +214,10 @@ export default function Sidebar(p: Props) {
           </label>
           <small>{p.scenarios.find((s) => s.id === st.scenarioId)?.description}</small>
           <label>
-            Hora de inicio: {cfg.hourStart.toFixed(1)} h
-            <input
-              type="range"
-              min={0}
-              max={23.5}
-              step={0.1}
-              value={cfg.hourStart}
-              onChange={(e) => st.setCfg({ hourStart: Number(e.target.value) })}
-            />
-          </label>
-          <label>
-            Demanda: {Math.round(cfg.demandScale * 100)} %
+            Demanda de viajes: {Math.round(cfg.demandScale * 100)} %
+            <span className="help">
+              100 % = lo normal para esa hora; más = más autos en la calle.
+            </span>
             <input
               type="range"
               min={0.2}
@@ -177,7 +228,10 @@ export default function Sidebar(p: Props) {
             />
           </label>
           <label>
-            Cultura vial: {cfg.culture} (0 = caótica, 100 = ordenada)
+            Orden de los conductores: {cfg.culture}
+            <span className="help">
+              0 = caótico (se atraviesan, bloquean cruces), 100 = respetuoso.
+            </span>
             <input
               type="range"
               min={0}
@@ -188,75 +242,89 @@ export default function Sidebar(p: Props) {
             />
           </label>
           <label>
-            Semilla
-            <input
-              type="number"
-              value={cfg.seed}
-              onChange={(e) => st.setCfg({ seed: Number(e.target.value) | 0 })}
-            />
-          </label>
-          <label>
             <input
               type="checkbox"
               checked={cfg.rain}
               onChange={(e) => st.setCfg({ rain: e.target.checked })}
             />{' '}
-            Lluvia
+            Está lloviendo
           </label>
           <details>
-            <summary>Mezcla vehicular</summary>
-            {MIX_LABELS.map((l, i) => (
-              <label key={l}>
-                {l}: {Math.round(cfg.mix[i]! * 100)} %
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  value={cfg.mix[i]}
-                  onChange={(e) => {
-                    const m = [...cfg.mix] as typeof cfg.mix;
-                    m[i] = Number(e.target.value);
-                    st.setCfg({ mix: m });
-                  }}
-                />
-              </label>
-            ))}
-            <small>
-              Valores por defecto sintéticos (TODO: verificar con parque automotor oficial).
-            </small>
+            <summary>Opciones avanzadas</summary>
+            <label>
+              Hora de inicio: {cfg.hourStart.toFixed(1)} h
+              <input
+                type="range"
+                min={0}
+                max={23.5}
+                step={0.1}
+                value={cfg.hourStart}
+                onChange={(e) => st.setCfg({ hourStart: Number(e.target.value) })}
+              />
+            </label>
+            <label>
+              Semilla (el mismo número repite exactamente el mismo resultado)
+              <input
+                type="number"
+                value={cfg.seed}
+                onChange={(e) => st.setCfg({ seed: Number(e.target.value) | 0 })}
+              />
+            </label>
+            <details>
+              <summary>Mezcla vehicular</summary>
+              {MIX_LABELS.map((l, i) => (
+                <label key={l}>
+                  {l}: {Math.round(cfg.mix[i]! * 100)} %
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={cfg.mix[i]}
+                    onChange={(e) => {
+                      const m = [...cfg.mix] as typeof cfg.mix;
+                      m[i] = Number(e.target.value);
+                      st.setCfg({ mix: m });
+                    }}
+                  />
+                </label>
+              ))}
+              <small>
+                Valores por defecto sintéticos (TODO: verificar con parque automotor oficial).
+              </small>
+            </details>
+            <label>
+              Conductores que cambian de ruta con Waze/Google Maps:{' '}
+              {Math.round(cfg.dynamicRouting.share * 100)} %
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={cfg.dynamicRouting.share}
+                onChange={(e) =>
+                  st.setCfg({
+                    dynamicRouting: { ...cfg.dynamicRouting, share: Number(e.target.value) },
+                  })
+                }
+              />
+            </label>
           </details>
-          <label>
-            Rerrutado dinámico (tipo Waze): {Math.round(cfg.dynamicRouting.share * 100)} % de
-            conductores
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={cfg.dynamicRouting.share}
-              onChange={(e) =>
-                st.setCfg({
-                  dynamicRouting: { ...cfg.dynamicRouting, share: Number(e.target.value) },
-                })
-              }
-            />
-          </label>
         </details>
 
         <details open>
-          <summary>Controladores de intersección</summary>
+          <summary>2. ¿Qué queremos comparar?</summary>
           <label>
             <input
               type="checkbox"
               checked={st.ab}
               onChange={(e) => st.set({ ab: e.target.checked })}
             />{' '}
-            Modo comparación A/B
+            Comparar dos situaciones lado a lado (A y B)
           </label>
           {st.ab && (
             <label>
-              Preajuste
+              Comparaciones sugeridas
               <select
                 defaultValue=""
                 onChange={(e) => {
@@ -281,13 +349,15 @@ export default function Sidebar(p: Props) {
             </label>
           )}
           <label>
-            {st.ab ? 'A (línea base)' : 'Controlador global'}
+            {st.ab ? 'A — situación de partida' : 'Control de los cruces'}
             <CtrlSelect id="ca" value={st.ctrlA.default} onChange={(c) => setDefault('A', c)} />
+            <span className="help">{CTRL_HELP[st.ctrlA.default]}</span>
           </label>
           {st.ab && (
             <label>
-              B (con intervención)
+              B — con la mejora
               <CtrlSelect id="cb" value={st.ctrlB.default} onChange={(c) => setDefault('B', c)} />
+              <span className="help">{CTRL_HELP[st.ctrlB.default]}</span>
             </label>
           )}
           <label>
@@ -296,7 +366,8 @@ export default function Sidebar(p: Props) {
               checked={st.ctrlA.includeUnsignalized}
               onChange={(e) => setIncludeUn(e.target.checked)}
             />{' '}
-            Aplicar también a cruces sin semáforo en OSM
+            Aplicar a todos los cruces, incluso los que en el mapa no tienen semáforo (así la
+            diferencia se nota más)
           </label>
           <div className="node">
             <strong>Cruce seleccionado</strong>
@@ -337,7 +408,7 @@ export default function Sidebar(p: Props) {
         </details>
 
         <details>
-          <summary>Corredores y capas</summary>
+          <summary>Avenidas y mapa de calor</summary>
           <div className="row wrap">
             {p.corridors.map((c) => (
               <button key={c} onClick={() => p.onCorridor(c)} aria-pressed={st.corridor === c}>
@@ -351,16 +422,16 @@ export default function Sidebar(p: Props) {
               checked={st.heat}
               onChange={(e) => st.set({ heat: e.target.checked })}
             />{' '}
-            Mapa de calor de vehículos detenidos
+            Resaltar dónde hay vehículos detenidos (mapa de calor)
           </label>
         </details>
 
         <section aria-label="Indicadores">
-          <h2>Indicadores</h2>
+          <h2>3. Resultados</h2>
           <table>
             <thead>
               <tr>
-                <th scope="col">KPI</th>
+                <th scope="col">Indicador</th>
                 <th scope="col">A</th>
                 {st.ab && <th scope="col">B</th>}
                 {st.ab && <th scope="col">Mejora</th>}
@@ -379,7 +450,9 @@ export default function Sidebar(p: Props) {
                 ] as [string, (x: KpiSample) => number, number, boolean][]
               ).map(([name, f, d, low]) => (
                 <tr key={name}>
-                  <th scope="row">{name}</th>
+                  <th scope="row" title={KPI_HELP[name]}>
+                    {name} <span aria-hidden="true">ⓘ</span>
+                  </th>
                   <td>{a ? f(a).toFixed(d) : '—'}</td>
                   {st.ab && <td>{b ? f(b).toFixed(d) : '—'}</td>}
                   {st.ab && <td>{a && b ? pct(f(a), f(b), low) : '—'}</td>}
@@ -433,7 +506,10 @@ export default function Sidebar(p: Props) {
             labelA="A"
             labelB="B"
           />
-          <small>Línea continua = A, discontinua = B.</small>
+          <small>
+            Línea continua = A, línea punteada = B. Pasa el mouse sobre un indicador con ⓘ para ver
+            qué significa.
+          </small>
         </section>
 
         <section className="row wrap" aria-label="Exportar">

@@ -14,6 +14,9 @@ import { configFor, useStore } from '@/store/store';
 import { decodeState, encodeState } from '@/store/hash';
 import SimMap from './SimMap';
 import Sidebar from './Sidebar';
+import Intro, { INTRO_KEY } from './Intro';
+import Legend from './Legend';
+import { CONTROLLER_LABELS } from '@/sim/config';
 
 type Frame = Extract<FromWorker, { type: 'frame' }>;
 
@@ -35,6 +38,15 @@ export default function SimApp() {
   const clients = useRef<{ A: SimClient | null; B: SimClient | null }>({ A: null, B: null });
   const stateRef = useRef(st);
   stateRef.current = st;
+
+  // la bienvenida solo se muestra la primera vez
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(INTRO_KEY)) useStore.setState({ introOpen: false });
+    } catch {
+      /* sin almacenamiento */
+    }
+  }, []);
 
   // carga de red, escenarios y estado desde la URL
   useEffect(() => {
@@ -218,7 +230,7 @@ export default function SimApp() {
           heat={st.heat}
           selectedNode={st.selectedNode}
           onPick={(n) => st.set({ selectedNode: n })}
-          label={st.ab ? 'A — línea base' : 'Simulación'}
+          label={st.ab ? `A — ${CONTROLLER_LABELS[st.ctrlA.default]}` : 'Simulación'}
         />
         {st.ab && (
           <SimMap
@@ -227,7 +239,7 @@ export default function SimApp() {
             heat={st.heat}
             selectedNode={st.selectedNode}
             onPick={(n) => st.set({ selectedNode: n })}
-            label="B — con intervención"
+            label={`B — ${CONTROLLER_LABELS[st.ctrlB.default]}`}
           />
         )}
       </div>
@@ -245,6 +257,8 @@ export default function SimApp() {
         perf={perf}
         simTime={fa?.snap.t ?? 0}
       />
+      <Legend />
+      <Intro />
       <footer className="disclaimer" role="note">
         Simulación didáctica con datos de OpenStreetMap y demanda sintética. No representa
         mediciones oficiales. {net.synthetic && 'Red mostrada: sintética de demostración.'}
